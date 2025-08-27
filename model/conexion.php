@@ -6,26 +6,27 @@
     {
 
         # Atributos de la clase conexion
-        private $mysqli = '';
+        private $mysqli;
         private $usuario = 'root';
         private $clave = '';
         private $server = 'localhost';
         private $db = 'proyecto_final';
+        private $port = 3307;
 
 
         # Funcion que permite conectarnos a la base de datos
         public function conectar()
         {
             # Creamos un objeto de conexion MySQLI
-            $this->mysqli = new mysqli($this->server, $this->usuario, $this->clave, $this->db);
-
-            # Validamos si existe un error al conectarnos
-            if($this->mysqli->connect_errno)
-            {
+            mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT); // Enable exceptions for errors
+            try {
+                $this->mysqli = new mysqli($this->server, $this->usuario, $this->clave, $this->db, $this->port);
+                $this->mysqli->set_charset("utf8");
+            } catch (mysqli_sql_exception $e) {
                 # Imprimimos el error
-                echo 'Fallo al conectarse con MySQL: ' . $this->mysqli->connect_error;
+                echo 'Fallo al conectarse con MySQL: ' . $e->getMessage();
+                exit();
             }
-
         }
 
 
@@ -40,16 +41,22 @@
         # Funcion que retorna el numero de filas afectadas por una consulta sql
         public function verificarRegistros($consulta)
         {
-            # mysqli_num_rows: Obtiene el número de filas de un resultado de una consulta
-            return $verificarRegistros = mysqli_num_rows($this->mysqli->query($consulta));
+            $result = $this->mysqli->query($consulta);
+            if ($result) {
+                return $result->num_rows;
+            }
+            return 0;
         }
 
 
         # Funcion que retorna un arreglo con los registros de una consulta
         public function consultaArreglo($consulta)
         {
-          # mysqli_fetch_array Obtiene una fila de resultados como un array asociativo, numérico, o ambos
-          return mysqli_fetch_array($this->mysqli->query($consulta));
+            $result = $this->mysqli->query($consulta);
+            if ($result) {
+                return $result->fetch_assoc();
+            }
+            return null;
         }
 
 
@@ -80,10 +87,10 @@
 
           # Asignamos los parametros de busqueda
           $buscar = array('á', 'é', 'í', 'ó', 'ú', 'Á', 'É', 'Í', 'Ó', 'Ú', 'ñ', 'Ñ');
-          $reemplazar = array('&aacute','&eacute', '&iacute', '&oacute', '&uacute', '&Aacute', '&Eacute', '&Iacute', '&Oacute', '&Uacute', '&ntilde', '&Ntilde');
+          $reemplazar = array('&aacute;', '&eacute;', '&iacute;', '&oacute;', '&uacute;', '&Aacute;', '&Eacute;', '&Iacute;', '&Oacute;', '&Uacute;', '&ntilde;', '&Ntilde;');
 
           # str_replace: Reemplaza todas las apariciones del string buscado con el string de reemplazo
-          $res = str_replace($buscar, $reemplazar, $string);
+          $res = str_replace($buscar, $reemplazar, $res);
 
           # strtolower: Convierte una cadena a minúsculas
           $res = strtolower($res);
@@ -99,7 +106,7 @@
         {
 
           # Asignamos los parametros de busqueda
-          $buscar = array('&aacute','&eacute', '&iacute', '&oacute', '&uacute', '&Aacute', '&Eacute', '&Iacute', '&Oacute', '&Uacute', '&ntilde', '&Ntilde');
+          $buscar = array('&aacute;', '&eacute;', '&iacute;', '&oacute;', '&uacute;', '&Aacute;', 'É', 'Í', 'Ó', 'Ú', '&ntilde;', '&Ntilde;');
           $reemplazar = array('á', 'é', 'í', 'ó', 'ú', 'Á', 'É', 'Í', 'Ó', 'Ú', 'ñ', 'Ñ');
 
           $res = str_replace($buscar, $reemplazar, $string);

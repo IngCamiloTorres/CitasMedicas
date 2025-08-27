@@ -1,6 +1,12 @@
 <?php
 	
-	$mysqli = new mysqli('localhost', 'root', '', 'proyecto_final');
+	$server = 'localhost';
+	$user = 'root';
+	$pass = '';
+	$db = 'proyecto_final';
+	$port = 3307;
+
+	$mysqli = new mysqli($server, $user, $pass, $db, $port);
 	
 	if($mysqli->connect_error){
 		

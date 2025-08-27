@@ -1,7 +1,16 @@
 <?php
 
 function connect(){
-	return new mysqli("localhost","root","","proyecto_final");
+	$host = "localhost";
+	$user = "root";
+	$pass = "";
+	$db = "proyecto_final";
+	$port = 3307;
+	$connection = new mysqli($host, $user, $pass, $db, $port);
+	if ($connection->connect_error) {
+		die("Connection failed: " . $connection->connect_error);
+	}
+	return $connection;
 }
 
 function get_categorias(){
@@ -18,6 +27,7 @@ function get_categorias(){
 			$data[] = $r;
 		}
 	}
+	$con->close();
 	return $data;
 }
 
